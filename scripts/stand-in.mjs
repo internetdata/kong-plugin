@@ -13,6 +13,8 @@ const known = {
     '146.75.128.1': { is_relay: true, is_resproxy: true, is_hosting: true, location: { country: 'US' }, asn: { asn: 54113, name: 'Fastly, Inc.' } },
     '2606:4700::1111': { location: { country: 'US' }, asn: { asn: 13335, name: 'Cloudflare, Inc.', type: 'hosting' } },
     '45.33.0.1': { location: { country: 'US' }, asn: { asn: 63949, name: 'Slow, Inc.' }, delay: 300 },
+    '45.33.0.5': { location: { country: 'US' } },
+    '45.33.0.6': { location: { country: 'US' } },
     '45.33.0.2': { location: { country: 'US' }, delay: 6000 },
 };
 const asked = {};

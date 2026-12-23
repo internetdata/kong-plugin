@@ -37,6 +37,7 @@ services:
           api_key: "{vault://env/internetdata-api-key}"
           block: [tor]
           block_countries: [CU, IR, KP]
+          dict: internetdata
 ```
 
 4. Start Kong with the plugin among the ones it loads, and your key in its environment:
@@ -48,12 +49,13 @@ docker run -d -p 8000:8000 \
   -e KONG_DECLARATIVE_CONFIG=/kong.yml \
   -e KONG_PLUGINS=bundled,internetdata \
   -e KONG_LUA_SSL_VERIFY_DEPTH=3 \
+  -e KONG_NGINX_HTTP_LUA_SHARED_DICT="internetdata 16m" \
   -e INTERNETDATA_API_KEY=YOUR_API_KEY \
   -v "$PWD/kong.yml:/kong.yml:ro" \
   kong-internetdata
 ```
 
-`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
+`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. `KONG_NGINX_HTTP_LUA_SHARED_DICT` makes the memory that keeps the answers. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
 
 ### Behind a load balancer or CDN
 
@@ -115,7 +117,7 @@ Kong's log plugins, such as `file-log` and `http-log`, write the same under `int
 
 The plugin runs after Kong's authentication plugins and `ip-restriction`, so a request they turn away costs no lookup. That also means a consumer can have rules of its own, which stand in for the route's: a partner who works through a VPN can be let in where the public isn't.
 
-Kong keeps its own configuration in `kong_db_cache` too. A gateway with many callers is better off with a dictionary for this plugin alone: start Kong with `KONG_NGINX_HTTP_LUA_SHARED_DICT="internetdata 64m"`, and set `dict` to `internetdata`.
+Without `dict`, answers are kept in `kong_db_cache`, which every Kong has. Kong empties it each time it takes a new configuration in DB-less or hybrid mode, and every caller is then looked up again, so give the plugin a dictionary of its own there, as above. Its size is yours to pick: a full one drops the answers nobody has asked for in a while.
 
 ## Signals
 
@@ -142,7 +144,7 @@ A privacy relay never matches `hosting` or a proxy signal, though many of its ad
 
 An address is looked up once and its answer kept for an hour, shared by every worker of a node, and by every route whose `api_key`, `cache_ttl` and `timeout_ms` are the same. Requests that arrive together from one address share a lookup.
 
-If the API doesn't answer within `timeout_ms`, or your quota is used up, the request goes through with the reason in `X-InternetData-Error`, unless `fail_closed` is `true`. After three failures in a row, lookups rest for half a minute, so an outage holds up a few callers and not all of them.
+If the API doesn't answer within `timeout_ms`, or your quota is used up, the request goes through with the reason in `X-InternetData-Error`, unless `fail_closed` is `true`. The same goes for a key your vault can't produce, which reads `settings` there. After three failures in a row, lookups rest for half a minute, so an outage holds up a few callers and not all of them.
 
 ## What it sends
 

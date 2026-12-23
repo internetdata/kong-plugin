@@ -53,8 +53,10 @@ local function keep_our_headers()
     end
 end
 
--- What Kong's log plugins write of a visitor, under "internetdata".
-local function log_of(seen)
+-- Hands what is known of a visitor to the plugins that run later: in the shared context, and to the log plugins under
+-- "internetdata".
+local function share(seen)
+    kong.ctx.shared.internetdata = seen
     local entry = { error = seen.error }
     if #seen.matched > 0 then
         entry.matched = seen.matched
@@ -66,7 +68,9 @@ local function log_of(seen)
             entry[signal] = seen.found.flags[signal]
         end
     end
-    return next(entry) and entry or nil
+    if next(entry) then
+        kong.log.set_serialize_value("internetdata", entry)
+    end
 end
 
 local function refuse(own, signals)
@@ -88,16 +92,13 @@ function InternetData:access(conf)
     if not own then
         -- A key's vault can fail after Kong took the configuration.
         internetdata.strip()
+        ngx.req.set_header("X-InternetData-Error", "settings")
+        share({ error = "settings", matched = {} })
         kong.log.err("no visitor is checked: ", err)
         return conf.fail_closed and refuse(conf, { "unavailable" }) or nil
     end
     local refused = internetdata.check(own)
-    local seen = ngx.ctx.internetdata
-    kong.ctx.shared.internetdata = seen
-    local entry = log_of(seen)
-    if entry then
-        kong.log.set_serialize_value("internetdata", entry)
-    end
+    share(ngx.ctx.internetdata)
     if refused then
         return refuse(own, refused)
     end

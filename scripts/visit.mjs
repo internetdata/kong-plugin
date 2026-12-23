@@ -88,7 +88,7 @@ assert.equal((await visit('consumer.test', '185.65.134.1', { apikey: 'partner' }
 assert.equal(await times('185.65.134.1', 'other-key'), 1);
 assert.equal((await service('vault.test', '185.65.134.1')).country, 'NL', 'a key from the environment');
 assert.equal(await times('185.65.134.1', 'vault-key'), 1);
-assert.equal((await visit('no-vault.test', '185.65.134.1', forged)).body, '{}', 'a key that is nowhere to be found');
+assert.deepEqual(await service('no-vault.test', '185.65.134.1', forged), { error: 'settings' }, 'a key that is nowhere to be found');
 assert.equal((await visit('no-vault-closed.test', '185.65.134.1', { accept: 'text/html' })).status, 403);
 
 // Requests from one address that come together share one lookup.
@@ -127,4 +127,24 @@ for (const [setting, message] of [
     assert.ok(answer.status === 400 && text.includes(message), `${setting}: ${answer.status} ${text}`);
 }
 assert.equal((await visit('refuse.test', '185.65.134.1')).status, 403);
+
+// Kong empties its own cache with each configuration it takes, and leaves a dictionary of ours alone.
+const [ours, kongs] = ['45.33.0.5', '45.33.0.6'];
+await visit('quiet.test', ours);
+await visit('tag.test', kongs);
+const again = await fetch(`http://${host}:8001/config`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ config: `${config}# again\n` }),
+});
+const taken = await again.text();
+// An Enterprise gateway without a license takes no configuration by its Admin API.
+if (again.status !== 403 || !taken.includes('license')) {
+    assert.equal(again.status, 201, taken);
+    for (let i = 0; await times(kongs) < 2; i++) {
+        assert.ok(i < 40, 'the new configuration never came into use');
+        await visit('tag.test', kongs);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    await visit('quiet.test', ours);
+    assert.equal(await times(ours), 1);
+}
 console.log(took);

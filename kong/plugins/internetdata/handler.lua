@@ -1,0 +1,106 @@
+-- InternetData for Kong: it looks each visitor up before their request reaches your service, tells the service who they
+-- are in request headers, and can refuse them by country, network, company and privacy signals.
+
+local internetdata = require "resty.internetdata"
+local settings = require "kong.plugins.internetdata.settings"
+
+local kong = kong
+local ngx = ngx
+
+local InternetData = {
+    -- After authentication and ip-restriction, so a request they turn away costs no lookup and a consumer can have rules
+    -- of their own. Before rate-limiting and request-transformer, which can use the headers.
+    PRIORITY = 985,
+    VERSION = settings.VERSION,
+}
+
+-- What the library made of each configuration, for as long as Kong keeps that configuration.
+local compiled = setmetatable({}, { __mode = "k" })
+
+local function settings_of(conf)
+    local known = compiled[conf]
+    -- A key kept in a vault changes inside the configuration when it's rotated.
+    if not known or known.api_key ~= conf.api_key then
+        local read, err = settings.read(conf)
+        known = { api_key = conf.api_key, read = read, err = err }
+        compiled[conf] = known
+    end
+    return known.read, known.err
+end
+
+-- Once plugins have run, Kong drops every request header the visitor's own Connection header names. One of ours named
+-- there would never reach the service, so those names go first.
+local function keep_our_headers()
+    local connection = ngx.req.get_headers(0).connection
+    if type(connection) == "table" then
+        connection = table.concat(connection, ",")
+    end
+    if not connection or not connection:lower():find("internetdata", 1, true) then
+        return
+    end
+    local kept = {}
+    for name in connection:gmatch("[^,%s]+") do
+        if not name:lower():gsub("[_.]", "-"):find("^x%-internetdata") then
+            kept[#kept + 1] = name
+        end
+    end
+    local left = #kept > 0 and table.concat(kept, ", ") or "close"
+    ngx.req.set_header("Connection", left)
+    -- Newer Kongs read it from a copy of the headers they took before any plugin ran.
+    local copy = ngx.ctx.cached_request_headers
+    if copy then
+        copy.connection = left
+    end
+end
+
+-- What Kong's log plugins write of a visitor, under "internetdata".
+local function log_of(seen)
+    local entry = { error = seen.error }
+    if #seen.matched > 0 then
+        entry.matched = seen.matched
+    end
+    if seen.found then
+        entry.country, entry.asn, entry.as_name = seen.found.country, seen.found.asn, seen.found.as_name
+        entry.company = seen.found.company and seen.found.company.name
+        for _, signal in ipairs(internetdata.signals) do
+            entry[signal] = seen.found.flags[signal]
+        end
+    end
+    return next(entry) and entry or nil
+end
+
+local function refuse(own, signals)
+    local body, content_type = internetdata.refusal(own, signals)
+    return kong.response.exit(403, body, { ["Content-Type"] = content_type, ["Cache-Control"] = "no-store" })
+end
+
+-- Kong's default follows one certificate from a server's own, and the API's chain has more, so every lookup would fail.
+function InternetData:init_worker()
+    local depth = tonumber(kong.configuration.lua_ssl_verify_depth) or 0
+    if depth < 2 and ngx.worker.id() == 0 then
+        kong.log.err("no lookup can verify the API's certificate with lua_ssl_verify_depth at ", depth, ": set it to 3")
+    end
+end
+
+function InternetData:access(conf)
+    keep_our_headers()
+    local own, err = settings_of(conf)
+    if not own then
+        -- A key's vault can fail after Kong took the configuration.
+        internetdata.strip()
+        kong.log.err("no visitor is checked: ", err)
+        return conf.fail_closed and refuse(conf, { "unavailable" }) or nil
+    end
+    local refused = internetdata.check(own)
+    local seen = ngx.ctx.internetdata
+    kong.ctx.shared.internetdata = seen
+    local entry = log_of(seen)
+    if entry then
+        kong.log.set_serialize_value("internetdata", entry)
+    end
+    if refused then
+        return refuse(own, refused)
+    end
+end
+
+return InternetData

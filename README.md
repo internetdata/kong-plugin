@@ -21,6 +21,8 @@ RUN cd /src/library && luarocks make && cd /src/plugin && luarocks make
 USER kong
 ```
 
+   On a server where Kong is installed as a package, `luarocks install kong-plugin-internetdata` installs both from [LuaRocks](https://luarocks.org/modules/internetdata/kong-plugin-internetdata). It needs `curl` and `unzip` there.
+
 3. Turn it on where you want it, such as for one service in `kong.yml`:
 
 ```yaml

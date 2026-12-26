@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.1 - 2026-12-26
+
+It needs `lua-resty-internetdata` 1.1.1, which LuaRocks installs with it.
+
+### Fixes
+
+- Let requests through while a lookup can't be made where `action` is `log`, with `fail_closed` on too: they were all turned away ([`41d42d3`](https://github.com/internetdata/kong-plugin/commit/41d42d30d3f8a5d7b1f8c9554817324fc70a96fa)), ([`297a757`](https://github.com/internetdata/lua-resty-internetdata/commit/297a75732cb845f704867d68044a873e65912d57))
+
 ## 1.0.0 - 2026-12-24
 
 ### Features

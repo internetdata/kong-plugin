@@ -57,7 +57,7 @@ docker run -d -p 8000:8000 \
   kong-internetdata
 ```
 
-`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. `KONG_NGINX_HTTP_LUA_SHARED_DICT` makes the memory that keeps the answers. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
+`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. `KONG_NGINX_HTTP_LUA_SHARED_DICT` makes the memory that keeps the answers. In hybrid mode only the data planes need it. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
 
 ### Behind a load balancer or CDN
 
@@ -146,7 +146,7 @@ A privacy relay never matches `hosting` or a proxy signal, though many of its ad
 
 An address is looked up once and its answer kept for an hour, shared by every worker of a node, and by every route whose `api_key`, `cache_ttl` and `timeout_ms` are the same. Requests that arrive together from one address share a lookup.
 
-If the API doesn't answer within `timeout_ms`, or your quota is used up, the request goes through with the reason in `X-InternetData-Error`, unless `fail_closed` is `true`. The same goes for a key your vault can't produce, which reads `settings` there. After three failures in a row, lookups rest for half a minute, so an outage holds up a few callers and not all of them.
+If the API doesn't answer within `timeout_ms`, or your quota is used up, the request goes through with the reason in `X-InternetData-Error`, unless `fail_closed` is `true`. The same goes for a key your vault can't produce, which reads `settings` there. Private addresses and the ones in `allow_ips` go through either way, since nobody would have looked them up. After three failures in a row, lookups rest for half a minute, so an outage holds up a few callers and not all of them.
 
 ## What it sends
 

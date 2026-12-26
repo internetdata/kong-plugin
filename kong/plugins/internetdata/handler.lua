@@ -1,6 +1,7 @@
 -- InternetData for Kong: it looks each visitor up before their request reaches your service, tells the service who they
 -- are in request headers, and can refuse them by country, network, company and privacy signals.
 
+local ipmatcher = require "resty.ipmatcher"
 local internetdata = require "resty.internetdata"
 local settings = require "kong.plugins.internetdata.settings"
 
@@ -78,6 +79,24 @@ local function refuse(own, signals)
     return kong.response.exit(403, body, { ["Content-Type"] = content_type, ["Cache-Control"] = "no-store" })
 end
 
+-- The addresses the library never looks up, beside the ones allow_ips names.
+local PRIVATE = {
+    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16",
+    "::1", "fc00::/7", "fe80::/10",
+}
+
+-- Whether the visitor would be let through without a lookup, for when there are no settings to ask the library with.
+local function is_exempt(conf)
+    local ip = ngx.var.remote_addr:gsub("^::[fF][fF][fF][fF]:", "")
+    for _, ranges in ipairs({ PRIVATE, conf.allow_ips }) do
+        local matcher = ipmatcher.new(ranges)
+        if matcher and matcher:match(ip) then
+            return true
+        end
+    end
+    return false
+end
+
 -- Kong's default follows one certificate from a server's own, and the API's chain has more, so every lookup would fail.
 function InternetData:init_worker()
     local depth = tonumber(kong.configuration.lua_ssl_verify_depth) or 0
@@ -95,7 +114,10 @@ function InternetData:access(conf)
         ngx.req.set_header("X-InternetData-Error", "settings")
         share({ error = "settings", matched = {} })
         kong.log.err("no visitor is checked: ", err)
-        return conf.fail_closed and conf.action == "block" and refuse(conf, { "unavailable" }) or nil
+        if conf.fail_closed and conf.action == "block" and not is_exempt(conf) then
+            return refuse(conf, { "unavailable" })
+        end
+        return nil
     end
     local refused = internetdata.check(own)
     share(ngx.ctx.internetdata)

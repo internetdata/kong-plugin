@@ -42,7 +42,11 @@ _M.fields = {
 
 --- The settings as the library reads them, or nil and which one is wrong.
 function _M.read(conf)
-    if not ngx.shared[conf.dict] then
+    -- A hybrid cluster's control plane checks the settings and serves nobody, so it needs no dictionary of its own.
+    local kong = rawget(_G, "kong")
+    local role = kong and kong.configuration and kong.configuration.role
+    local dict = role == "control_plane" and KONG_CACHE or conf.dict
+    if not ngx.shared[dict] then
         return nil, ('dict is "%s", which this Kong has none of: set nginx_http_lua_shared_dict = %s 64m'):format(conf.dict, conf.dict)
     end
     local options = {}
@@ -52,6 +56,7 @@ function _M.read(conf)
             options[name] = conf[name]
         end
     end
+    options.dict = dict
     local ok, read = pcall(internetdata.compile, options, "internetdata-kong/" .. _M.VERSION)
     if not ok then
         return nil, (tostring(read):gsub("^internetdata: ", ""))

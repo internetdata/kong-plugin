@@ -90,6 +90,9 @@ assert.equal((await service('vault.test', '185.65.134.1')).country, 'NL', 'a key
 assert.equal(await times('185.65.134.1', 'vault-key'), 1);
 assert.deepEqual(await service('no-vault.test', '185.65.134.1', forged), { error: 'settings' }, 'a key that is nowhere to be found');
 assert.equal((await visit('no-vault-closed.test', '185.65.134.1', { accept: 'text/html' })).status, 403);
+for (const ip of ['185.65.134.200', '10.9.8.7']) {
+    assert.deepEqual(await service('no-vault-closed.test', ip), { error: 'settings' }, `${ip} is never looked up, so never refused`);
+}
 assert.deepEqual(await service('no-vault-trial.test', '185.65.134.1'), { error: 'settings' }, 'log refuses no one');
 
 // Requests from one address that come together share one lookup.

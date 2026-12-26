@@ -47,9 +47,11 @@ $(route refuse "$host" 'block: [vpn, tor, resproxy, hosting], block_countries: [
 $(route log "$host" 'action: log, block: [vpn], allow_countries: [US, CA], block_asns: ["39351"], block_companies: ["Example, Inc.", "31173.SE"]')
 $(route quiet "$host" 'action: log, block: [vpn], forward: false, dict: internetdata')
 $(route closed "$host" 'fail_closed: true')
+$(route trial "$host" 'fail_closed: true, action: log')
 $(route vault "$host" '' '"{vault://env/internetdata-key}"')
 $(route no-vault "$host" '' '"{vault://env/no-such-key}"')
 $(route no-vault-closed "$host" 'fail_closed: true' '"{vault://env/no-such-key}"')
+$(route no-vault-trial "$host" 'fail_closed: true, action: log' '"{vault://env/no-such-key}"')
 $(route consumer "$host" 'block: [vpn]' other-key)
           - { name: key-auth }
           - name: internetdata

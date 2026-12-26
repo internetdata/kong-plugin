@@ -90,6 +90,7 @@ assert.equal((await service('vault.test', '185.65.134.1')).country, 'NL', 'a key
 assert.equal(await times('185.65.134.1', 'vault-key'), 1);
 assert.deepEqual(await service('no-vault.test', '185.65.134.1', forged), { error: 'settings' }, 'a key that is nowhere to be found');
 assert.equal((await visit('no-vault-closed.test', '185.65.134.1', { accept: 'text/html' })).status, 403);
+assert.deepEqual(await service('no-vault-trial.test', '185.65.134.1'), { error: 'settings' }, 'log refuses no one');
 
 // Requests from one address that come together share one lookup.
 const together = await Promise.all(Array.from({ length: 30 }, () => visit('tag.test', '45.33.0.1')));
@@ -99,6 +100,7 @@ const late = await visit('tag.test', '45.33.0.2');
 assert.deepEqual(JSON.parse(late.body), { error: 'network' });
 assert.ok(late.ms > 900 && late.ms < 2500, `a slow lookup held the visitor ${late.ms.toFixed(0)} ms`);
 assert.equal((await visit('closed.test', '45.32.255.1', { accept: 'text/html' })).status, 403);
+assert.deepEqual(await service('trial.test', '45.32.255.1'), { matched: 'unavailable', error: 'server_error' }, 'log refuses no one');
 
 const each = async (site) => {
     const begun = performance.now();

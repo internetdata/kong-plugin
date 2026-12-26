@@ -95,7 +95,7 @@ function InternetData:access(conf)
         ngx.req.set_header("X-InternetData-Error", "settings")
         share({ error = "settings", matched = {} })
         kong.log.err("no visitor is checked: ", err)
-        return conf.fail_closed and refuse(conf, { "unavailable" }) or nil
+        return conf.fail_closed and conf.action == "block" and refuse(conf, { "unavailable" }) or nil
     end
     local refused = internetdata.check(own)
     share(ngx.ctx.internetdata)

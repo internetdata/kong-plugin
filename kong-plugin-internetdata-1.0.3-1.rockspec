@@ -1,8 +1,8 @@
 package = "kong-plugin-internetdata"
-version = "1.0.2-1"
+version = "1.0.3-1"
 source = {
     url = "git+https://github.com/internetdata/kong-plugin.git",
-    tag = "v1.0.2",
+    tag = "v1.0.3",
 }
 description = {
     summary = "Look up every visitor's IP address in Kong: country, network, company, VPN, proxy and Tor",
@@ -16,7 +16,7 @@ description = {
 }
 dependencies = {
     "lua >= 5.1",
-    "lua-resty-internetdata >= 1.2.0",
+    "lua-resty-internetdata >= 1.3.0",
 }
 build = {
     type = "builtin",

@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.3 - 2026-12-26
+
+It needs `lua-resty-internetdata` 1.3.0, which LuaRocks installs with it.
+
+### Fixes
+
+- Let private addresses and the ones in `allow_ips` through while a vault can't hand over the key, with `fail_closed` on too: they were turned away ([`9da5d2a`](https://github.com/internetdata/kong-plugin/commit/9da5d2ae30072c63d81382132301bd3431820873)), ([`2fb0b30`](https://github.com/internetdata/kong-plugin/commit/2fb0b3061e5e2adc887eeda1fd677a048bd531f0))
+- In hybrid mode, take a `dict` that only the data planes declare, and warn of it in the control plane's log: the control plane refused it ([`9da5d2a`](https://github.com/internetdata/kong-plugin/commit/9da5d2ae30072c63d81382132301bd3431820873)), ([`2fb0b30`](https://github.com/internetdata/kong-plugin/commit/2fb0b3061e5e2adc887eeda1fd677a048bd531f0))
+
 ## 1.0.2 - 2026-12-26
 
 It needs `lua-resty-internetdata` 1.2.0, which LuaRocks installs with it.

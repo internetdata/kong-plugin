@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.2 - 2026-12-26
+
+It needs `lua-resty-internetdata` 1.2.0, which LuaRocks installs with it.
+
+### Fixes
+
+- Drop a header a visitor sends under one of the plugin's names whatever mark stands for each `-` in it ([`15dc29c`](https://github.com/internetdata/kong-plugin/commit/15dc29c0f8a98bb4b26f841d227158e121bfd752)), ([`f066acb`](https://github.com/internetdata/lua-resty-internetdata/commit/f066acb00d1ab61adc82775055875d4fe0c91866))
+
 ## 1.0.1 - 2026-12-26
 
 It needs `lua-resty-internetdata` 1.1.1, which LuaRocks installs with it.

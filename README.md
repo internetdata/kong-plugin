@@ -57,7 +57,7 @@ docker run -d -p 8000:8000 \
   kong-internetdata
 ```
 
-`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. `KONG_NGINX_HTTP_LUA_SHARED_DICT` makes the memory that keeps the answers. In hybrid mode only the data planes need it. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
+`KONG_LUA_SSL_VERIFY_DEPTH` lets Kong verify the API's certificate, which open source Kong's default of `1` is too short for. `KONG_NGINX_HTTP_LUA_SHARED_DICT` makes the memory that keeps the answers. In hybrid mode it goes on every data plane. One without it refuses the configuration it's sent, and the control plane's log warns of that. With a database, the Admin API takes the same `config`. For a Kong that isn't in a container, clone the two repositories on each node and run `luarocks make` in both. Kong refuses a setting that's wrong and says which one. With no rules, the plugin turns nobody away and only tells your services who is calling.
 
 ### Behind a load balancer or CDN
 

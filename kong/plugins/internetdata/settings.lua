@@ -45,7 +45,11 @@ function _M.read(conf)
     -- A hybrid cluster's control plane checks the settings and serves nobody, so it needs no dictionary of its own.
     local kong = rawget(_G, "kong")
     local role = kong and kong.configuration and kong.configuration.role
-    local dict = role == "control_plane" and KONG_CACHE or conf.dict
+    local dict = conf.dict
+    if role == "control_plane" and not ngx.shared[dict] then
+        kong.log.warn("dict is \"", dict, "\", which each data plane has to declare: one without it refuses this configuration")
+        dict = KONG_CACHE
+    end
     if not ngx.shared[dict] then
         return nil, ('dict is "%s", which this Kong has none of: set nginx_http_lua_shared_dict = %s 64m'):format(conf.dict, conf.dict)
     end

@@ -50,7 +50,7 @@ $(route closed "$host" 'fail_closed: true')
 $(route trial "$host" 'fail_closed: true, action: log')
 $(route vault "$host" '' '"{vault://env/internetdata-key}"')
 $(route no-vault "$host" '' '"{vault://env/no-such-key}"')
-$(route no-vault-closed "$host" 'fail_closed: true, allow_ips: [185.65.134.128/25]' '"{vault://env/no-such-key}"')
+$(route no-vault-closed "$host" 'fail_closed: true, allow_ips: ["185.65.134.128/25", " 81.2.69.142 "]' '"{vault://env/no-such-key}"')
 $(route no-vault-trial "$host" 'fail_closed: true, action: log' '"{vault://env/no-such-key}"')
 $(route consumer "$host" 'block: [vpn]' other-key)
           - { name: key-auth }
@@ -92,11 +92,11 @@ run() {
     said="$(docker exec "$network-$host" resty --shdict 'kong_db_cache 1m' -e '
         local settings = require "kong.plugins.internetdata.settings"
         for _, role in ipairs({ "control_plane", "data_plane" }) do
-            kong = { configuration = { role = role } }
+            kong = { configuration = { role = role }, log = { warn = print } }
             local read, err = settings.read({ api_key = "x", dict = "elsewhere", base_url = "https://api.internetdata.io" })
             print(role, " ", read and "takes it" or err)
         end' 2>&1)"
-    grep -qF 'control_plane takes it' <<< "$said" && grep -qF 'data_plane dict is "elsewhere"' <<< "$said" ||
+    grep -qF 'which each data plane has to declare' <<< "$said" && grep -qF 'control_plane takes it' <<< "$said" && grep -qF 'data_plane dict is "elsewhere"' <<< "$said" ||
         { echo "a dictionary that a node does not have: $said"; return 1; }
     # Kong's own check of a file, which runs outside nginx.
     docker exec "$network-$host" kong config parse /kong.yml > "$work/$host-parse.log" 2>&1 ||

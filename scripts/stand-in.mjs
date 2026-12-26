@@ -43,7 +43,7 @@ createServer((req, res) => {
 createServer((req, res) => {
     let body = '';
     req.on('data', (chunk) => (body += chunk)).on('end', () => {
-        const ours = Object.entries(req.headers).filter(([name]) => /^x[-_.]internetdata/.test(name));
+        const ours = Object.entries(req.headers).filter(([name]) => /^x[^a-z0-9]internetdata/.test(name));
         res.writeHead(200, { 'content-type': 'application/json', 'x-body': body, 'x-saw-hop': req.headers['x-hop'] ?? '' });
         res.end(JSON.stringify(Object.fromEntries(ours.map(([name, value]) => [name.replace(/^x-internetdata-/, ''), value]))));
     });

@@ -42,7 +42,7 @@ const vpn = {
     company: '31173 Services Netherlands', 'company-domain': '31173.se', 'company-type': 'business',
     vpn: '1', 'vpn-provider': 'mullvad', proxy: '0', tor: '0', relay: '0', hosting: '1',
 };
-const forged = { 'x-internetdata-country': 'US', 'X-InternetData-Matched': 'x', 'X_InternetData_VPN': '0', 'X.InternetData.Tor': '0' };
+const forged = { 'x-internetdata-country': 'US', 'X-InternetData-Matched': 'x', 'X_InternetData_VPN': '0', 'X.InternetData.Tor': '0', 'X~InternetData-Relay': '1' };
 // Kong drops what Connection names after plugins have run, so a visitor could hide what we say of them.
 const hiding = { ...forged, connection: 'close, X-InternetData-VPN, x_internetdata_hosting ,X-Hop', 'x-hop': 'hop' };
 for (const headers of [forged, hiding, { connection: 'X-InternetData-VPN' }]) {

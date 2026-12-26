@@ -40,7 +40,7 @@ local function keep_our_headers()
     end
     local kept = {}
     for name in connection:gmatch("[^,%s]+") do
-        if not name:lower():gsub("[_.]", "-"):find("^x%-internetdata") then
+        if not name:lower():gsub("[^%w]", "-"):find("^x%-internetdata") then
             kept[#kept + 1] = name
         end
     end

@@ -101,10 +101,12 @@ function InternetData:access(conf)
     if not own then
         -- A key's vault can fail after Kong took the configuration.
         internetdata.strip()
+        -- Asked before our header is set, since `spared` drops ours with the visitor's.
+        local is_refused = conf.fail_closed and conf.action == "block" and not is_spared(conf)
         ngx.req.set_header("X-InternetData-Error", "settings")
         share({ error = "settings", matched = {} })
         kong.log.err("no visitor is checked: ", err)
-        if conf.fail_closed and conf.action == "block" and not is_spared(conf) then
+        if is_refused then
             return refuse(conf, { "unavailable" })
         end
         return nil

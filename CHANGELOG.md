@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.4 - 2026-12-28
+
+It needs `lua-resty-internetdata` 1.3.2, which LuaRocks installs with it.
+
+### Fixes
+
+- Ask a person nobody could look up to try again in a minute, where `fail_closed` showed them your `block_message` ([`7d3baeb`](https://github.com/internetdata/kong-plugin/commit/7d3baebfdf1c3fb7c0234c16e00ac740dbfd613b))
+- Set `X-InternetData-Error: settings` for private addresses and the ones in `allow_ips` too, while a vault can't hand over the key. It was missing with `fail_closed` on and `lua-resty-internetdata` 1.3.1 ([`10d0bc7`](https://github.com/internetdata/kong-plugin/commit/10d0bc7bc87fa8cbc8ccd421c97e7f2b13504d2c))
+
 ## 1.0.3 - 2026-12-26
 
 It needs `lua-resty-internetdata` 1.3.0, which LuaRocks installs with it.

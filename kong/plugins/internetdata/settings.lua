@@ -4,7 +4,7 @@ local internetdata = require "resty.internetdata"
 
 local ngx = ngx
 
-local _M = { VERSION = "1.0.3" }
+local _M = { VERSION = "1.0.4" }
 
 -- The dictionary Kong keeps its own cache in, which is there in every Kong.
 local KONG_CACHE = "kong_db_cache"

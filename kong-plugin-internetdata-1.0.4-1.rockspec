@@ -1,8 +1,8 @@
 package = "kong-plugin-internetdata"
-version = "1.0.3-1"
+version = "1.0.4-1"
 source = {
     url = "git+https://github.com/internetdata/kong-plugin.git",
-    tag = "v1.0.3",
+    tag = "v1.0.4",
 }
 description = {
     summary = "Look up every visitor's IP address in Kong: country, network, company, VPN, proxy and Tor",

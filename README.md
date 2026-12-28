@@ -15,7 +15,7 @@ It runs on Kong 3.4 and later, open source or Enterprise.
 ```dockerfile
 FROM kong:3.9.5
 ADD https://github.com/internetdata/lua-resty-internetdata.git#v1.3.2 /src/library
-ADD https://github.com/internetdata/kong-plugin.git#v1.0.3 /src/plugin
+ADD https://github.com/internetdata/kong-plugin.git#v1.0.4 /src/plugin
 USER root
 RUN cd /src/library && luarocks make && cd /src/plugin && luarocks make
 USER kong

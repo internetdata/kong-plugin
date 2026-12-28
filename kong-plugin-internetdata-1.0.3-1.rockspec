@@ -16,7 +16,7 @@ description = {
 }
 dependencies = {
     "lua >= 5.1",
-    "lua-resty-internetdata >= 1.3.0",
+    "lua-resty-internetdata >= 1.3.2",
 }
 build = {
     type = "builtin",

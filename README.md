@@ -14,7 +14,7 @@ It runs on Kong 3.4 and later, open source or Enterprise.
 
 ```dockerfile
 FROM kong:3.9.5
-ADD https://github.com/internetdata/lua-resty-internetdata.git#v1.3.0 /src/library
+ADD https://github.com/internetdata/lua-resty-internetdata.git#v1.3.2 /src/library
 ADD https://github.com/internetdata/kong-plugin.git#v1.0.3 /src/plugin
 USER root
 RUN cd /src/library && luarocks make && cd /src/plugin && luarocks make
@@ -110,7 +110,7 @@ Kong's log plugins, such as `file-log` and `http-log`, write the same under `int
 | `block_companies` | | Companies to act on by domain or full name |
 | `allow_ips` | | Addresses and ranges never looked up |
 | `action` | `block` | `block` answers a request that matches with a `403`; `log` lets it through marked |
-| `block_message` | | The sentence a person who is turned away reads, in place of one naming what was found |
+| `block_message` | | The sentence a person your rules turn away reads, in place of one naming what was found |
 | `fail_closed` | `false` | `true` turns requests away while a lookup can't be made, or marks them where `action` is `log` |
 | `forward` | `true` | `false` leaves everything but the match and the error out of the headers |
 | `timeout_ms` | `2500` | How long a lookup may hold a request before it is let through |
